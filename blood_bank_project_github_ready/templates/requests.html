@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}Blood Requests{% endblock %}
+{% block page_title %}Blood Requests{% endblock %}
+
+{% block content %}
+<div class="page-actions">
+    <div class="search-bar">
+        <i class="fas fa-search"></i>
+        <input type="text" id="searchInput" placeholder="Search by patient name, hospital..." oninput="filterRequests()">
+        <select id="statusFilter" onchange="filterRequests()">
+            <option value="">All Status</option>
+            <option>Pending</option><option>Matched</option><option>Approved</option><option>Fulfilled</option><option>Rejected</option>
+        </select>
+    </div>
+    <button class="btn btn-primary" onclick="openModal('addRequestModal')">
+        <i class="fas fa-plus"></i> New Request
+    </button>
+</div>
+
+<section class="section">
+    <div class="table-wrapper">
+        <table class="data-table" id="requestsTable">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Tracking ID</th>
+                    <th>Patient Name</th>
+                    <th>Blood Group</th>
+                    <th>Units</th>
+                    <th>Hospital</th>
+                    <th>Contact</th>
+                    <th>Urgency</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="requestsBody">
+                {% for req in requests %}
+                <tr data-id="{{ req.id }}" data-group="{{ req.blood_group }}" data-units="{{ req.units_required }}"
+                    data-hosp="{{ req.hospital_name }}" data-track="{{ req.tracking_id or '' }}" data-contact="{{ req.contact_number }}"
+                    data-name="{{ req.patient_name | lower }}" data-hospital="{{ req.hospital_name | lower }}" data-status="{{ req.status | lower }}">
+                    <td>{{ loop.index }}</td>
+                    <td><code class="track-id">{{ req.tracking_id or '—' }}</code></td>
+                    <td><strong>{{ req.patient_name }}</strong></td>
+                    <td><span class="blood-badge">{{ req.blood_group }}</span></td>
+                    <td><strong>{{ req.units_required }}</strong></td>
+                    <td>{{ req.hospital_name }}</td>
+                    <td>{{ req.contact_number }}</td>
+                    <td><span class="urgency-badge urgency-{{ req.urgency | lower }}">{{ req.urgency }}</span></td>
+                    <td>
+                        <select class="status-select" onchange="updateStatus({{ req.id }}, this.value)">
+                            <option {% if req.status == 'Pending' %}selected{% endif %}>Pending</option>
+                            <option {% if req.status == 'Matched' %}selected{% endif %}>Matched</option>
+                            <option {% if req.status == 'Approved' %}selected{% endif %}>Approved</option>
+                            <option {% if req.status == 'Fulfilled' %}selected{% endif %}>Fulfilled</option>
+                            <option {% if req.status == 'Rejected' %}selected{% endif %}>Rejected</option>
+                        </select>
+                    </td>
+                    <td><small>{{ req.request_date or '—' }}</small></td>
+                    <td>
+                        <div class="action-btns">
+                            <button class="btn-icon btn-edit" onclick="findDonors({{ req.id }})" title="Find matching donors">
+                                <i class="fas fa-user-check"></i>
+                            </button>
+                            <button class="btn-icon btn-delete" onclick="deleteRequest({{ req.id }})" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="11" class="empty-row">No blood requests found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Add Request Modal -->
+<div class="modal" id="addRequestModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>New Blood Request</h3>
+            <button class="modal-close" onclick="closeModal('addRequestModal')">×</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Patient Name *</label>
+                    <input type="text" id="reqPatient" placeholder="Patient full name">
+                </div>
+                <div class="form-group">
+                    <label>Blood Group *</label>
+                    <select id="reqBlood">
+                        <option value="">Select</option>
+                        <option>A+</option><option>A-</option>
+                        <option>B+</option><option>B-</option>
+                        <option>AB+</option><option>AB-</option>
+                        <option>O+</option><option>O-</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Units Required *</label>
+                    <input type="number" id="reqUnits" placeholder="Number of units" min="1">
+                </div>
+                <div class="form-group">
+                    <label>Urgency *</label>
+                    <select id="reqUrgency">
+                        <option>Normal</option>
+                        <option>Urgent</option>
+                        <option>Critical</option>
+                    </select>
+                </div>
+                <div class="form-group form-full">
+                    <label>Hospital Name *</label>
+                    <input type="text" id="reqHospital" placeholder="Hospital or medical center">
+                </div>
+                <div class="form-group">
+                    <label>Contact Number *</label>
+                    <input type="tel" id="reqContact" placeholder="Contact number">
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('addRequestModal')">Cancel</button>
+            <button class="btn btn-primary" onclick="submitRequest()">
+                <i class="fas fa-paper-plane"></i> Submit Request
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Donor Match Modal -->
+<div class="modal" id="matchModal">
+    <div class="modal-content modal-lg">
+        <div class="modal-header">
+            <h3>Matching Donors — <span id="matchTitle"></span></h3>
+            <button class="modal-close" onclick="closeModal('matchModal')">×</button>
+        </div>
+        <div class="modal-body">
+            <div id="matchStock" class="elig-alert"></div>
+            <p class="section-sub" style="margin-bottom:10px">Eligible, available donors with the same blood group (longest rested first, top 10).</p>
+            <div class="table-wrapper">
+                <table class="data-table">
+                    <thead><tr><th>Donor</th><th>Phone</th><th>Last Donation</th><th>Contact</th></tr></thead>
+                    <tbody id="matchBody"></tbody>
+                </table>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('matchModal')">Close</button>
+            <button class="btn btn-primary" onclick="markMatched()"><i class="fas fa-link"></i> Mark Request as Matched</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/requests.js') }}"></script>
+{% endblock %}

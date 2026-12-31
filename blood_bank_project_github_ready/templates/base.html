@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Blood Bank{% endblock %} | Rakta Setu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+  </head>
+  <body>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon"><i class="fas fa-tint"></i></div>
+        <div class="brand-text">
+          <span class="brand-name">Rakta Setu</span>
+          <span class="brand-sub">Blood Bank System</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a
+          href="{{ url_for('index') }}"
+          class="nav-item {% if request.endpoint == 'index' %}active{% endif %}"
+        >
+          <i class="fas fa-chart-line"></i><span>Dashboard</span>
+        </a>
+        <a
+          href="{{ url_for('donors') }}"
+          class="nav-item {% if request.endpoint == 'donors' %}active{% endif %}"
+        >
+          <i class="fas fa-users"></i><span>Donors</span>
+        </a>
+        <a
+          href="{{ url_for('donations_page') }}"
+          class="nav-item {% if request.endpoint == 'donations_page' %}active{% endif %}"
+        >
+          <i class="fas fa-hand-holding-heart"></i><span>Donations</span>
+        </a>
+        <a
+          href="{{ url_for('camps_page') }}"
+          class="nav-item {% if request.endpoint == 'camps_page' %}active{% endif %}"
+        >
+          <i class="fas fa-campground"></i><span>Donation Camps</span>
+        </a>
+        <a
+          href="{{ url_for('requests_page') }}"
+          class="nav-item {% if request.endpoint == 'requests_page' %}active{% endif %}"
+        >
+          <i class="fas fa-clipboard-list"></i><span>Requests</span>
+        </a>
+        <a
+          href="{{ url_for('stock_page') }}"
+          class="nav-item {% if request.endpoint == 'stock_page' %}active{% endif %}"
+        >
+          <i class="fas fa-vials"></i><span>Blood Stock</span>
+        </a>
+        <a
+          href="{{ url_for('locator_page') }}"
+          class="nav-item {% if request.endpoint == 'locator_page' %}active{% endif %}"
+        >
+          <i class="fas fa-map-location-dot"></i><span>Blood Bank Locator</span>
+        </a>
+        {% if session.get('role') == 'admin' %}
+        <a
+          href="{{ url_for('users_page') }}"
+          class="nav-item {% if request.endpoint == 'users_page' %}active{% endif %}"
+        >
+          <i class="fas fa-user-cog"></i><span>Users</span>
+        </a>
+        {% endif %}
+      </nav>
+
+      <!-- User Info -->
+      <div class="sidebar-user">
+        <div class="user-avatar">{{ session.get('name', 'U')[0] }}</div>
+        <div class="user-info">
+          <div class="user-name">{{ session.get('name', 'User') }}</div>
+          <div class="user-role">
+            {{ session.get('role', 'staff') | capitalize }}
+          </div>
+        </div>
+        <a href="{{ url_for('logout') }}" class="logout-btn" title="Logout">
+          <i class="fas fa-sign-out-alt"></i>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <button class="menu-toggle" id="menuToggle">
+          <i class="fas fa-bars"></i>
+        </button>
+        <div class="topbar-title">
+          {% block page_title %}Dashboard{% endblock %}
+        </div>
+        <div class="topbar-actions">
+          <div class="date-badge">
+            <i class="far fa-calendar"></i>
+            <span id="currentDate"></span>
+          </div>
+          <a
+            href="{{ url_for('logout') }}"
+            class="btn btn-secondary"
+            style="padding: 6px 14px; font-size: 13px"
+          >
+            <i class="fas fa-sign-out-alt"></i> Logout
+          </a>
+        </div>
+      </header>
+
+      <main class="main-content">{% block content %}{% endblock %}</main>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+      <div class="toast-icon"><i class="fas fa-check-circle"></i></div>
+      <div class="toast-message" id="toastMessage"></div>
+    </div>
+
+    <!-- Modal Backdrop -->
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>
