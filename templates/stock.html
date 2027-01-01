@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Blood Stock{% endblock %}
+{% block page_title %}Blood Stock Management{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="section-header">
+        <h2 class="section-title">Current Blood Inventory</h2>
+        <p class="section-sub">Click on any blood group to manually update the stock level.</p>
+    </div>
+
+    <div class="stock-grid">
+        {% for item in stock %}
+        <div class="stock-card {% if item.units_available < 5 %}stock-critical{% elif item.units_available < 10 %}stock-low{% else %}stock-good{% endif %}"
+             onclick="openStockEdit('{{ item.blood_group }}', {{ item.units_available }})">
+            <div class="stock-type-label">BLOOD GROUP</div>
+            <div class="stock-type">{{ item.blood_group }}</div>
+            <div class="stock-units-big">{{ item.units_available }}</div>
+            <div class="stock-units-label">Units Available</div>
+
+            <div class="stock-gauge">
+                <div class="stock-gauge-fill" style="height: {{ [item.units_available * 2, 100] | min }}%"></div>
+            </div>
+
+            {% if item.units_available < 5 %}
+            <div class="stock-alert"><i class="fas fa-exclamation-triangle"></i> Critical Level</div>
+            {% elif item.units_available < 10 %}
+            <div class="stock-alert stock-alert-low"><i class="fas fa-exclamation-circle"></i> Low Level</div>
+            {% else %}
+            <div class="stock-alert stock-alert-ok"><i class="fas fa-check-circle"></i> Sufficient</div>
+            {% endif %}
+
+            <div class="stock-edit-hint">Click to update</div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="section">
+    <div class="section-header">
+        <div>
+            <h2 class="section-title">Blood Batches &amp; Expiry</h2>
+            <p class="section-sub">Every donation creates a batch (shelf life 35 days). Use the oldest first. Batches before this update are not listed.</p>
+        </div>
+        {% if expired_units %}
+        <button class="btn btn-primary" onclick="discardExpired()">
+            <i class="fas fa-trash-alt"></i> Discard Expired ({{ expired_units }} units)
+        </button>
+        {% endif %}
+    </div>
+    <div class="table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr><th>Batch No</th><th>Blood Group</th><th>Units</th><th>Collected</th><th>Expires</th><th>Status</th><th>Source</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+                {% for b in batches %}
+                <tr>
+                    <td><code class="track-id">{{ b.batch_no }}</code></td>
+                    <td><span class="blood-badge">{{ b.blood_group }}</span></td>
+                    <td><span class="count-badge">{{ b.units }}</span></td>
+                    <td>{{ b.collection_date }}</td>
+                    <td>{{ b.expiry_date }}</td>
+                    <td>
+                        {% if b.state == 'expired' %}<span class="status-badge status-rejected">Expired {{ -b.days_left }}d ago</span>
+                        {% elif b.state == 'expiring' %}<span class="status-badge status-pending">{{ b.days_left }} day(s) left</span>
+                        {% else %}<span class="status-badge status-approved">{{ b.days_left }} days left</span>{% endif %}
+                    </td>
+                    <td>{{ b.source }}</td>
+                    <td>
+                        <button class="btn-icon btn-delete" onclick="discardBatch({{ b.id }})" title="Discard batch">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="8" class="empty-row">No active batches yet. Record a donation to create one.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Stock Edit Modal -->
+<div class="modal" id="stockModal">
+    <div class="modal-content modal-sm">
+        <div class="modal-header">
+            <h3>Update Stock — <span id="stockModalGroup"></span></h3>
+            <button class="modal-close" onclick="closeModal('stockModal')">×</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="stockGroup">
+            <div class="form-group">
+                <label>Units Available</label>
+                <input type="number" id="stockUnits" min="0" placeholder="Enter unit count">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('stockModal')">Cancel</button>
+            <button class="btn btn-primary" onclick="updateStock()">
+                <i class="fas fa-save"></i> Update Stock
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/stock.js') }}"></script>
+{% endblock %}

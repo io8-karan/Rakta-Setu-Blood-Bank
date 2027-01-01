@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Blood Bank Locator{% endblock %}
+{% block page_title %}Blood Bank Locator{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+
+<div class="page-actions">
+    <p class="section-sub">Find the nearest blood banks on the map. Use your GPS or pick your location on the map.</p>
+    <div class="locator-actions">
+        <button class="btn btn-primary" onclick="useMyLocation()"><i class="fas fa-location-crosshairs"></i> Use my location</button>
+        <button class="btn btn-secondary" onclick="startPick('user')"><i class="fas fa-map-pin"></i> Pick on map</button>
+        {% if google_enabled %}
+        <button class="btn btn-secondary" onclick="loadGoogleNearby()"><i class="fab fa-google"></i> Google: nearby blood banks</button>
+        {% endif %}
+        {% if can_manage %}
+        <button class="btn btn-secondary" onclick="openBankModal()"><i class="fas fa-plus"></i> Add Blood Bank</button>
+        {% endif %}
+    </div>
+</div>
+
+<div class="pick-banner" id="pickBanner" style="display:none">
+    <i class="fas fa-hand-pointer"></i> <span id="pickText">Click on the map to choose a location</span>
+    <button class="btn btn-secondary btn-sm" onclick="cancelPick()">Cancel</button>
+</div>
+
+<div class="locator-layout">
+    <div class="locator-list" id="bankList"><div class="empty-row">Loading blood banks...</div></div>
+    <div class="locator-map-wrap"><div id="map"></div></div>
+</div>
+
+<p class="section-sub locator-note" id="seedNote" style="display:none">
+    <i class="fas fa-circle-info"></i> Banks marked <b>Sample</b> use approximate starter coordinates.
+    {% if can_manage %}Edit them (pencil icon) and click the exact spot on the map to correct them.{% endif %}
+</p>
+
+{% if can_manage %}
+<div class="modal" id="bankModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="bankModalTitle">Add Blood Bank</h3>
+            <button class="modal-close" onclick="closeModal('bankModal')">×</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="bankId">
+            <div class="form-grid">
+                <div class="form-group form-full">
+                    <label>Blood Bank Name *</label>
+                    <input type="text" id="bankName" placeholder="e.g. Civil Hospital Blood Bank">
+                </div>
+                <div class="form-group">
+                    <label>City</label>
+                    <input type="text" id="bankCity" placeholder="Bathinda">
+                </div>
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input type="text" id="bankPhone" placeholder="Contact number">
+                </div>
+                <div class="form-group form-full">
+                    <label>Address</label>
+                    <input type="text" id="bankAddress" placeholder="Street / area">
+                </div>
+                <div class="form-group">
+                    <label>Latitude *</label>
+                    <input type="number" step="any" id="bankLat" placeholder="30.2110">
+                </div>
+                <div class="form-group">
+                    <label>Longitude *</label>
+                    <input type="number" step="any" id="bankLng" placeholder="74.9455">
+                </div>
+                <div class="form-group form-full">
+                    <button type="button" class="btn btn-secondary" onclick="startPick('bank')">
+                        <i class="fas fa-map-pin"></i> Pick location on map
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('bankModal')">Cancel</button>
+            <button class="btn btn-primary" onclick="saveBank()"><i class="fas fa-save"></i> Save</button>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>const LOCATOR = { canManage: {{ 'true' if can_manage else 'false' }}, isAdmin: {{ 'true' if session.get('role') == 'admin' else 'false' }} };</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="{{ url_for('static', filename='js/locator.js') }}"></script>
+{% endblock %}
