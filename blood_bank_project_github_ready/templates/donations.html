@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Donations{% endblock %}
+{% block page_title %}Donation Records{% endblock %}
+
+{% block content %}
+<div class="page-actions">
+    <div class="search-bar">
+        <i class="fas fa-search"></i>
+        <input type="text" id="searchInput" placeholder="Search by donor name..." oninput="filterDonations()">
+    </div>
+    <button class="btn btn-primary" onclick="openModal('addDonationModal')">
+        <i class="fas fa-plus"></i> Record Donation
+    </button>
+</div>
+
+<section class="section">
+    <div class="table-wrapper">
+        <table class="data-table" id="donationsTable">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Donor Name</th>
+                    <th>Blood Group</th>
+                    <th>Units</th>
+                    <th>Donation Date</th>
+                    <th>Notes</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="donationsBody">
+                {% for don in donations %}
+                <tr data-name="{{ don.donor_name | lower }}">
+                    <td>{{ loop.index }}</td>
+                    <td>
+                        <div class="donor-cell">
+                            <div class="donor-avatar">{{ don.donor_name[0] }}</div>
+                            <strong>{{ don.donor_name }}</strong>
+                        </div>
+                    </td>
+                    <td><span class="blood-badge">{{ don.blood_group }}</span></td>
+                    <td><span class="count-badge">{{ don.units }}</span></td>
+                    <td>{{ don.donation_date }}</td>
+                    <td><small>{{ don.notes or '—' }}</small></td>
+                    <td>
+                        <a class="btn-icon" href="{{ url_for('donation_certificate', don_id=don.id) }}" title="Download certificate (PDF)">
+                            <i class="fas fa-certificate"></i>
+                        </a>
+                        <button class="btn-icon btn-delete" onclick="deleteDonation({{ don.id }})" title="Delete">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="empty-row">No donation records found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Add Donation Modal -->
+<div class="modal" id="addDonationModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Record New Donation</h3>
+            <button class="modal-close" onclick="closeModal('addDonationModal')">×</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-grid">
+                <div class="form-group form-full">
+                    <label>Link to Existing Donor (Optional)</label>
+                    <div class="elig-alert" id="eligAlert" style="display:none"></div>
+                    <select id="donDonorId" onchange="autofillDonor()">
+                        <option value="">— Walk-in / New Donor —</option>
+                        {% for d in donors %}
+                        <option value="{{ d.id }}" data-name="{{ d.name }}" data-blood="{{ d.blood_group }}"
+                                data-last="{{ d.last_donation or '' }}" data-eligible="{{ 1 if d.elig.eligible else 0 }}"
+                                data-reason="{{ d.elig.reason }}{% if d.elig.next_eligible_date %} - eligible on {{ d.elig.next_eligible_date }}{% endif %}">
+                            {{ d.name }} ({{ d.blood_group }}){% if not d.elig.eligible %} — not eligible{% endif %}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Donor Name *</label>
+                    <input type="text" id="donName" placeholder="Full name">
+                </div>
+                <div class="form-group">
+                    <label>Blood Group *</label>
+                    <select id="donBlood">
+                        <option value="">Select</option>
+                        <option>A+</option><option>A-</option>
+                        <option>B+</option><option>B-</option>
+                        <option>AB+</option><option>AB-</option>
+                        <option>O+</option><option>O-</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Units Donated *</label>
+                    <input type="number" id="donUnits" value="1" min="1" max="3">
+                </div>
+                <div class="form-group">
+                    <label>Donation Date *</label>
+                    <input type="date" id="donDate">
+                </div>
+                <div class="form-group form-full">
+                    <label>Notes</label>
+                    <textarea id="donNotes" placeholder="Any notes about the donation..." rows="2"></textarea>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('addDonationModal')">Cancel</button>
+            <button class="btn btn-primary" onclick="saveDonation()">
+                <i class="fas fa-save"></i> Record Donation
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/donations.js') }}"></script>
+{% endblock %}

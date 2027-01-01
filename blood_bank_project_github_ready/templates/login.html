@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login | Rakta Setu Blood Bank</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: #0f0f10;
+        color: #f0eee9;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .login-wrapper {
+        display: flex;
+        width: 900px;
+        min-height: 500px;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      }
+      .login-left {
+        flex: 1;
+        background: linear-gradient(135deg, #c0392b, #8b0000);
+        padding: 48px 40px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+      }
+      .login-left::before {
+        content: "";
+        position: absolute;
+        width: 300px;
+        height: 300px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.05);
+        top: -100px;
+        right: -100px;
+      }
+      .login-left::after {
+        content: "";
+        position: absolute;
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.05);
+        bottom: -50px;
+        left: -50px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 40px;
+      }
+      .brand-icon {
+        width: 52px;
+        height: 52px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+      }
+      .brand-name {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 32px;
+        letter-spacing: 2px;
+        color: #fff;
+      }
+      .brand-sub {
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.7);
+      }
+      .left-title {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 42px;
+        color: #fff;
+        line-height: 1.1;
+        margin-bottom: 16px;
+        letter-spacing: 1px;
+      }
+      .left-desc {
+        font-size: 14px;
+        color: rgba(255, 255, 255, 0.75);
+        line-height: 1.6;
+      }
+      .blood-groups {
+        display: flex;
+        gap: 8px;
+        margin-top: 32px;
+        flex-wrap: wrap;
+      }
+      .blood-groups span {
+        background: rgba(255, 255, 255, 0.15);
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #fff;
+      }
+      .login-right {
+        flex: 1;
+        background: #1a1a1c;
+        padding: 48px 40px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .login-title {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 30px;
+        letter-spacing: 1px;
+        margin-bottom: 8px;
+      }
+      .login-sub {
+        font-size: 13px;
+        color: #9b9898;
+        margin-bottom: 32px;
+      }
+      .form-group {
+        margin-bottom: 18px;
+      }
+      .form-group label {
+        display: block;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.7px;
+        color: #9b9898;
+        margin-bottom: 8px;
+      }
+      .input-wrap {
+        position: relative;
+      }
+      .input-wrap i {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6b6868;
+        font-size: 15px;
+      }
+      .form-group input,
+      .form-group select {
+        width: 100%;
+        background: #242428;
+        border: 1px solid #333338;
+        border-radius: 10px;
+        color: #f0eee9;
+        padding: 12px 12px 12px 42px;
+        font-size: 14px;
+        font-family: "DM Sans", sans-serif;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+      .form-group input:focus,
+      .form-group select:focus {
+        border-color: #c0392b;
+        box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.15);
+      }
+      .form-group input::placeholder {
+        color: #6b6868;
+      }
+      .form-group select option {
+        background: #242428;
+      }
+      .btn-login {
+        width: 100%;
+        background: #c0392b;
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        padding: 13px;
+        font-size: 15px;
+        font-weight: 600;
+        font-family: "DM Sans", sans-serif;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-top: 8px;
+      }
+      .btn-login:hover {
+        background: #e74c3c;
+        box-shadow: 0 4px 16px rgba(192, 57, 43, 0.4);
+      }
+      .error-msg {
+        background: rgba(192, 57, 43, 0.15);
+        border: 1px solid rgba(192, 57, 43, 0.3);
+        color: #e74c3c;
+        padding: 10px 14px;
+        border-radius: 8px;
+        font-size: 13px;
+        margin-bottom: 16px;
+        display: none;
+      }
+      .error-msg.show {
+        display: block;
+      }
+      .default-creds {
+        margin-top: 24px;
+        padding: 14px;
+        background: #242428;
+        border-radius: 10px;
+        border: 1px solid #333338;
+        font-size: 12px;
+        color: #9b9898;
+      }
+      .default-creds strong {
+        color: #f0eee9;
+      }
+      @media (max-width: 700px) {
+        .login-wrapper {
+          flex-direction: column;
+          width: 95%;
+        }
+        .login-left {
+          padding: 32px 24px;
+        }
+        .login-right {
+          padding: 32px 24px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="login-wrapper">
+      <!-- Left Side -->
+      <div class="login-left">
+        <div class="brand">
+          <div class="brand-icon"><i class="fas fa-tint"></i></div>
+          <div>
+            <div class="brand-name">RaktaSetu</div>
+            <div class="brand-sub">Blood Bank System</div>
+          </div>
+        </div>
+        <div class="left-title">Saving Lives One Drop at a Time</div>
+        <div class="left-desc">
+          Manage blood donations, donors, requests and stock efficiently with
+          our complete blood bank management system.
+        </div>
+        <div class="blood-groups">
+          <span>A+</span><span>A-</span><span>B+</span><span>B-</span>
+          <span>AB+</span><span>AB-</span><span>O+</span><span>O-</span>
+        </div>
+      </div>
+
+      <!-- Right Side -->
+      <div class="login-right">
+        <div class="login-title">Welcome Back</div>
+        <div class="login-sub">Sign in to your account to continue</div>
+
+        <div class="error-msg" id="errorMsg">
+          <i class="fas fa-exclamation-circle"></i>
+          <span id="errorText">Invalid username or password!</span>
+        </div>
+
+        <div class="form-group">
+          <label>Username</label>
+          <div class="input-wrap">
+            <i class="fas fa-user"></i>
+            <input
+              type="text"
+              id="username"
+              placeholder="Enter your username"
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Password</label>
+          <div class="input-wrap">
+            <i class="fas fa-lock"></i>
+            <input
+              type="password"
+              id="password"
+              placeholder="Enter your password"
+            />
+          </div>
+        </div>
+
+        <button class="btn-login" onclick="doLogin()">
+          <i class="fas fa-sign-in-alt"></i> Sign In
+        </button>
+      </div>
+    </div>
+
+    <script>
+      async function doLogin() {
+        const username = document.getElementById("username").value.trim();
+        const password = document.getElementById("password").value.trim();
+
+        if (!username || !password) {
+          showError("Please enter username and password!");
+          return;
+        }
+
+        try {
+          const res = await fetch("/api/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, password }),
+          });
+          const data = await res.json();
+          if (data.success) {
+            window.location.href = "/";
+          } else {
+            showError(data.message || "Invalid credentials!");
+          }
+        } catch (e) {
+          showError("Server error. Please try again.");
+        }
+      }
+
+      function showError(msg) {
+        const el = document.getElementById("errorMsg");
+        document.getElementById("errorText").textContent = msg;
+        el.classList.add("show");
+      }
+
+      // Enter key support
+      document.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") doLogin();
+      });
+    </script>
+  </body>
+</html>

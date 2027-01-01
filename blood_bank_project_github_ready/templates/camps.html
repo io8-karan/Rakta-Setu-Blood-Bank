@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Donation Camps{% endblock %}
+{% block page_title %}Donation Camps{% endblock %}
+
+{% block content %}
+<div class="page-actions">
+    <p class="section-sub">Plan blood donation camps, register donors and add the collected blood to stock automatically.</p>
+    {% if can_manage %}
+    <button class="btn btn-primary" onclick="openModal('addCampModal')"><i class="fas fa-plus"></i> New Camp</button>
+    {% endif %}
+</div>
+
+<div class="camp-grid">
+    {% for camp in camps %}
+    <div class="camp-card camp-{{ camp.status | lower }}">
+        <div class="camp-top">
+            <h3>{{ camp.title }}</h3>
+            <span class="status-badge {% if camp.status == 'Upcoming' %}status-pending{% elif camp.status == 'Completed' %}status-approved{% else %}status-rejected{% endif %}">{{ camp.status }}</span>
+        </div>
+        <div class="camp-meta"><i class="far fa-calendar"></i> {{ camp.camp_date }}</div>
+        <div class="camp-meta"><i class="fas fa-map-marker-alt"></i> {{ camp.venue }}</div>
+        {% if camp.organizer %}<div class="camp-meta"><i class="fas fa-user-tie"></i> {{ camp.organizer }}{% if camp.contact %} · {{ camp.contact }}{% endif %}</div>{% endif %}
+
+        {% set goal = camp.target_units or 0 %}
+        {% set done = camp.units_collected if camp.status == 'Completed' else camp.registered %}
+        <div class="camp-progress-label">
+            {% if camp.status == 'Completed' %}Collected {{ camp.units_collected }} unit(s){% else %}{{ camp.registered }} donor(s) registered{% endif %}
+            {% if goal %} / target {{ goal }}{% endif %}
+        </div>
+        <div class="camp-progress"><div style="width: {{ [ (done / goal * 100) if goal else 0, 100 ] | min }}%"></div></div>
+
+        <div class="camp-actions">
+            {% if camp.status == 'Upcoming' %}
+            <button class="btn btn-secondary btn-sm" onclick="openRegister({{ camp.id }}, '{{ camp.title | replace("'", "") }}')"><i class="fas fa-user-plus"></i> Register Donor</button>
+            {% endif %}
+            <button class="btn btn-secondary btn-sm" onclick="openRegistrations({{ camp.id }}, '{{ camp.title | replace("'", "") }}', '{{ camp.status }}')"><i class="fas fa-list"></i> Registrants</button>
+            {% if can_manage and camp.status == 'Upcoming' %}
+            <button class="btn-icon btn-delete" onclick="cancelCamp({{ camp.id }})" title="Cancel camp"><i class="fas fa-ban"></i></button>
+            {% endif %}
+            {% if session.get('role') == 'admin' %}
+            <button class="btn-icon btn-delete" onclick="deleteCamp({{ camp.id }})" title="Delete camp"><i class="fas fa-trash"></i></button>
+            {% endif %}
+        </div>
+    </div>
+    {% else %}
+    <div class="empty-row" style="grid-column: 1 / -1">No camps yet.{% if can_manage %} Click "New Camp" to create one.{% endif %}</div>
+    {% endfor %}
+</div>
+
+<!-- New Camp -->
+<div class="modal" id="addCampModal">
+    <div class="modal-content">
+        <div class="modal-header"><h3>New Donation Camp</h3><button class="modal-close" onclick="closeModal('addCampModal')">×</button></div>
+        <div class="modal-body">
+            <div class="form-grid">
+                <div class="form-group form-full"><label>Camp Title *</label><input type="text" id="campTitle" placeholder="e.g. Mega Blood Donation Camp"></div>
+                <div class="form-group"><label>Date *</label><input type="date" id="campDate" min="{{ today }}"></div>
+                <div class="form-group"><label>Target Units</label><input type="number" id="campTarget" min="0" placeholder="e.g. 50"></div>
+                <div class="form-group form-full"><label>Venue *</label><input type="text" id="campVenue" placeholder="Venue address"></div>
+                <div class="form-group"><label>Organizer</label><input type="text" id="campOrganizer" placeholder="Hospital / NGO"></div>
+                <div class="form-group"><label>Contact</label><input type="tel" id="campContact" placeholder="Contact number"></div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('addCampModal')">Cancel</button>
+            <button class="btn btn-primary" onclick="saveCamp()"><i class="fas fa-save"></i> Create Camp</button>
+        </div>
+    </div>
+</div>
+
+<!-- Register donor -->
+<div class="modal" id="registerModal">
+    <div class="modal-content modal-sm">
+        <div class="modal-header"><h3>Register — <span id="registerTitle"></span></h3><button class="modal-close" onclick="closeModal('registerModal')">×</button></div>
+        <div class="modal-body">
+            <input type="hidden" id="registerCampId">
+            <div class="form-group">
+                <label>Donor (available donors only)</label>
+                <select id="registerDonor">
+                    <option value="">Select donor</option>
+                    {% for d in donors %}<option value="{{ d.id }}">{{ d.name }} ({{ d.blood_group }})</option>{% endfor %}
+                </select>
+                <small class="form-hint">Donors who would break the 90/120-day rule on the camp date are rejected.</small>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('registerModal')">Cancel</button>
+            <button class="btn btn-primary" onclick="registerDonor()"><i class="fas fa-check"></i> Register</button>
+        </div>
+    </div>
+</div>
+
+<!-- Registrants / complete camp -->
+<div class="modal" id="regsModal">
+    <div class="modal-content">
+        <div class="modal-header"><h3>Registrants — <span id="regsTitle"></span></h3><button class="modal-close" onclick="closeModal('regsModal')">×</button></div>
+        <div class="modal-body">
+            <p class="section-sub" id="regsHint" style="margin-bottom:10px"></p>
+            <div id="regsList"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('regsModal')">Close</button>
+            {% if can_manage %}
+            <button class="btn btn-primary" id="completeBtn" style="display:none" onclick="completeCamp()"><i class="fas fa-flag-checkered"></i> Complete Camp &amp; Add Stock</button>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>const CAN_MANAGE = {{ 'true' if can_manage else 'false' }};</script>
+<script src="{{ url_for('static', filename='js/camps.js') }}"></script>
+{% endblock %}
